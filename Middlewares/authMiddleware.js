@@ -1,3 +1,5 @@
+// authMiddleware.js
+
 const jwt = require('jsonwebtoken');
 const User = require("../models/userModel");
 
@@ -24,17 +26,14 @@ const protect = async (req, res, next) =>{
 const isAdmin = async (req, res, next) =>{
     try{
         if (req.user){
-            if (req.user.role === "user"){
+            if (req.user.role !== "admin"){
                 return res.status(403).json({message : "you dont have premssion"})
             }
-            if (req.user.role === "admin") {
                 next()
-            }
         }   
     } catch (er) {
          return res.status(401).json({messag: er})
     }
-
 }
 
 module.exports = { protect ,isAdmin}

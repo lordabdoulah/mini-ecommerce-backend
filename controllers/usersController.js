@@ -34,7 +34,7 @@ const register = async (req, res) => {
     password: hashedPassword,
   });
 
-  res.status(201).json(createdUser);
+  res.status(201).json({user :{ name: createdUser.name, email: createdUser.email , role: createdUser.role}});
 };
 
 const login = async (req, res) => {
@@ -62,7 +62,7 @@ const login = async (req, res) => {
     { expiresIn: "24h" }
   );
 
-  res.status(200).json({ token });
+  res.status(200).json({ token, user : { name: user.name, email: user.email , role: user.role}});
 };
 
 const getuserprofile = async ( req, res) => {
@@ -77,7 +77,7 @@ const updateuserprofile = async ( req, res) =>{
   const user = await User.findById(req.user._id);
   user.name  = req.body.name || user.name ;
   if (req.body.password){
-  user.password = await bcrypt.hash(req.body.password, 12) || user.password
+  user.password = await bcrypt.hash(req.body.password, 12) 
   }
 
   if (req.body.email && req.body.email !== req.user.email){
@@ -97,4 +97,32 @@ const getallusers = async (req ,res ) =>{
   const users = await User.find();
   res.status(200).json(users)
 }
-module.exports = { register, login ,getuserprofile ,updateuserprofile ,getallusers }
+
+const updateuserpass = async (req, res) => {
+  const { oldpassword, newpassword } = req.body;
+
+  if (!oldpassword || !newpassword || newpassword.length < 8) {
+    return res.status(400).json({ message: "Invalid data" });
+  }
+
+  const user = await User.findById(req.user._id);
+
+  if (!user) {
+    return res.status(404).json({ message: "User not found" });
+  }
+
+  const isMatch = await bcrypt.compare(oldpassword, user.password);
+
+  if (!isMatch) {
+    return res.status(401).json({ message: "Wrong password" });
+  }
+
+  const hashedPassword = await bcrypt.hash(newpassword, 12);
+
+  user.password = hashedPassword;
+
+  await user.save();
+
+  res.status(200).json({ message: "Password updated" });
+};
+module.exports = { register, login ,getuserprofile ,updateuserprofile ,getallusers ,updateuserpass }

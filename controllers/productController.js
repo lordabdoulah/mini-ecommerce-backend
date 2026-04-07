@@ -1,4 +1,5 @@
 // productController.js
+const mongoose = require("mongoose");
 
 const Product = require("../models/productModel");
 
@@ -96,7 +97,7 @@ const updateProduct = async (req, res) => {
   if (!mongoose.Types.ObjectId.isValid(productId)) {
     return res.status(400).json({ message: "Invalid ID" });
   }
-    if (name.length < 3 || price < 0) {
+    if (!name || name.length < 3 || price < 0) {
     return res.status(400).json({ message: "Invalid product data" });
   }
 
